@@ -102,7 +102,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS).permitAll()
                 .requestMatchers(SWAGGER_WHITELIST).permitAll()
-                .requestMatchers(FINPASS_ACCESSIBILITY_URLS).hasAnyRole("FINPASS_KYC", "APP_KYC")
+                .requestMatchers(FINPASS_ACCESSIBILITY_URLS).hasAnyRole("FINPASS_KYC", "APP_KYC_01")
                 .requestMatchers(USER_URLS).hasAnyRole("EFA_ADMIN_USER", CompanyRole.COMPANY_USER.toString(), CompanyRole.COMPANY_MANAGER.toString(), CompanyRole.COMPANY_CUSTOMER_SUPPORT.toString())
                  .requestMatchers(ADMIN_URLS).hasAnyRole("EFA_SUPER_ADMIN", CompanyRole.COMPANY_ADMIN.toString(), CompanyRole.COMPANY_USER.toString(), CompanyRole.COMPANY_MANAGER.toString(), CompanyRole.COMPANY_CUSTOMER_SUPPORT.toString())
 //                    Role.COMPANY_ADMIN

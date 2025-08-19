@@ -5,10 +5,7 @@ import com.api.efa.domain.Company;
 import com.api.efa.domain.WebhookConfig;
 import com.api.efa.dto.BaseResponse;
 import com.api.efa.dto.webhook.WebhookConfigDto;
-import com.api.efa.util.AuthenticationType;
-import com.api.efa.util.InstrumentType;
-import com.api.efa.util.RiskCategory;
-import com.api.efa.util.VerificationStatus;
+import com.api.efa.util.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -30,7 +27,8 @@ import java.util.UUID;
 public class InstrumentResponse extends BaseResponse<InstrumentResponse> {
     private UUID id;
     private String appName;
-    private Set<InstrumentType> type;
+    private String logoUrl;
+    private Set<InstrumentType> types;
     private int riskLevel;
     private RiskCategory riskCategory;
     private BigDecimal minInvestmentAmount;
@@ -81,7 +79,7 @@ public class InstrumentResponse extends BaseResponse<InstrumentResponse> {
 
         private String appId;
         private String webhookUrl;
-        private String webhookMethod;
+        private RequestType webhookMethod;
         private String webhookDescription;
         private String webhookSecretKey;
         private AuthenticationType authType;
@@ -101,7 +99,8 @@ public class InstrumentResponse extends BaseResponse<InstrumentResponse> {
         InstrumentResponse response = InstrumentResponse.builder()
                 .id(instrument.getId())
                 .appName(instrument.getAppName())
-                .type(instrument.getTypes())
+                .logoUrl(instrument.getLogoUrl())
+                .types(instrument.getTypes())
                 .riskLevel(instrument.getRiskLevel())
                 .riskCategory(instrument.getRiskCategory())
                 .minInvestmentAmount(instrument.getMinInvestmentAmount())
@@ -127,6 +126,23 @@ public class InstrumentResponse extends BaseResponse<InstrumentResponse> {
                 .createdAt(instrument.getCreatedAt())
                 .updatedAt(instrument.getUpdatedAt())
                 .build();
+
+        if (instrument.getAppWebhookConfig() != null) {
+            WebhookConfig webhookConfigDto = instrument.getAppWebhookConfig();
+            response.setWebhookConfig(WebhookConfigInfo.builder()
+                    .id(instrument.getAppWebhookConfig().getId())
+                    .appId(instrument.getAppWebhookConfig().getAppId())
+                    .webhookUrl(instrument.getAppWebhookConfig().getUrl())
+                    .webhookMethod(instrument.getAppWebhookConfig().getRequestType())
+                    .webhookDescription(instrument.getAppWebhookConfig().getDescription())
+                    .webhookSecretKey(instrument.getAppWebhookConfig().getSecretKey())
+                    .authType(instrument.getAppWebhookConfig().getAuthenticationType())
+                    .webhookAuthRequired(instrument.getAppWebhookConfig().isAuthenticationRequired())
+//                    .secured(instrument.getAppWebhookConfig().isSecured())
+                    .active(instrument.getAppWebhookConfig().isActive())
+                    .build()
+            );
+        }
         
         response.setSuccess(true);
         response.setTimestamp(Instant.now());
@@ -136,7 +152,7 @@ public class InstrumentResponse extends BaseResponse<InstrumentResponse> {
         InstrumentResponse response = InstrumentResponse.builder()
                 .id(instrument.getId())
                 .appName(instrument.getAppName())
-                .type(instrument.getTypes())
+                .types(instrument.getTypes())
                 .riskLevel(instrument.getRiskLevel())
                 .riskCategory(instrument.getRiskCategory())
                 .minInvestmentAmount(instrument.getMinInvestmentAmount())
@@ -170,7 +186,7 @@ public class InstrumentResponse extends BaseResponse<InstrumentResponse> {
         InstrumentResponse response = InstrumentResponse.builder()
                 .id(instrument.getId())
                 .appName(instrument.getAppName())
-                .type(instrument.getTypes())
+                .types(instrument.getTypes())
                 .riskLevel(instrument.getRiskLevel())
                 .riskCategory(instrument.getRiskCategory())
                 .minInvestmentAmount(instrument.getMinInvestmentAmount())
@@ -197,12 +213,26 @@ public class InstrumentResponse extends BaseResponse<InstrumentResponse> {
                 .build();
 
         if (appWebhookConfig != null) {
+//            response.setWebhookConfig(WebhookConfigInfo.builder()
+//                    .id(appWebhookConfig.getId())
+//                    .webhookDescription(appWebhookConfig.getDescription())
+//                    .webhookUrl(appWebhookConfig.getUrl())
+//                    .authType(appWebhookConfig.getAuthenticationType())
+//                    .build());
+
             response.setWebhookConfig(WebhookConfigInfo.builder()
-                    .id(appWebhookConfig.getId())
-                    .webhookDescription(appWebhookConfig.getDescription())
-                    .webhookUrl(appWebhookConfig.getUrl())
-                    .authType(appWebhookConfig.getAuthenticationType())
-                    .build());
+                    .id(instrument.getAppWebhookConfig().getId())
+                    .appId(instrument.getAppWebhookConfig().getAppId())
+                    .webhookUrl(instrument.getAppWebhookConfig().getUrl())
+                    .webhookMethod(instrument.getAppWebhookConfig().getRequestType())
+                    .webhookDescription(instrument.getAppWebhookConfig().getDescription())
+                    .webhookSecretKey(instrument.getAppWebhookConfig().getSecretKey())
+                    .authType(instrument.getAppWebhookConfig().getAuthenticationType())
+                    .webhookAuthRequired(instrument.getAppWebhookConfig().isAuthenticationRequired())
+//                    .secured(instrument.getAppWebhookConfig().isSecured())
+                    .active(instrument.getAppWebhookConfig().isActive())
+                    .build()
+            );
         }
 
         response.setSuccess(true);

@@ -166,7 +166,7 @@ public class ApplicationInvestmentService extends BaseService<ApplicationInvestm
 //            var searchResult = companyService.findByInstrument(instrument);
 //            instrument.setCompany(searchResult);
 ////            return convertToDtoLazy(instrument, company, webhookConfig);
-            Hibernate.initialize(instrument);
+//            Hibernate.initialize(instrument);
             return convertToDto(instrument);
         });
     }
@@ -275,7 +275,7 @@ public class ApplicationInvestmentService extends BaseService<ApplicationInvestm
                 .appName(dto.getAppName())
                 .minInvestmentAmount(dto.getMinInvestmentAmount())
                 .expectedReturnRate(dto.getExpectedReturnRate())
-                .types(dto.getType())
+                .types(dto.getTypes())
                 .riskLevel(dto.getRiskLevel())
                 .riskCategory(dto.getRiskCategory())
                 .minInvestmentAmount(dto.getMinInvestmentAmount())

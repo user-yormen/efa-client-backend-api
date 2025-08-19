@@ -1,6 +1,7 @@
 package com.api.efa.domain;
 
 import com.api.efa.util.AuthenticationType;
+import com.api.efa.util.RequestType;
 import com.api.efa.util.WebhookEventType;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
@@ -8,6 +9,7 @@ import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.net.Authenticator;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
@@ -43,6 +45,10 @@ public class WebhookConfig extends BaseEntity<UUID> {
     @Column(name = "authentication_type", nullable = false)
     @Enumerated(EnumType.STRING)
     private AuthenticationType authenticationType; // For HMAC signing
+
+    @Column(name = "request_type", nullable = true)
+    @Enumerated(EnumType.STRING)
+    private RequestType requestType = RequestType.POST;
 
     @Column(name = "description", nullable = false)
     private String description;
