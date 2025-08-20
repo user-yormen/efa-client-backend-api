@@ -36,7 +36,7 @@ public class InstrumentResponse extends BaseResponse<InstrumentResponse> {
     private boolean active;
     private CompanyInfo company;
     private InstrumentDetailDto details;
-    private WebhookConfigInfo webhookConfig;
+    private WebhookConfigInfo appWebhookConfig;
     private Instant createdAt;
     private Instant updatedAt;
 
@@ -105,6 +105,7 @@ public class InstrumentResponse extends BaseResponse<InstrumentResponse> {
                 .riskCategory(instrument.getRiskCategory())
                 .minInvestmentAmount(instrument.getMinInvestmentAmount())
                 .expectedReturnRate(instrument.getExpectedReturnRate())
+                .minInvestmentAmount(instrument.getMinInvestmentAmount())
                 .active(instrument.isActive())
                 .company(CompanyInfo.builder()
                         .id(instrument.getCompany().getId())
@@ -113,23 +114,26 @@ public class InstrumentResponse extends BaseResponse<InstrumentResponse> {
                         .companyLogoUrl(instrument.getCompany().getCompanyLogoUrl())
                         .verificationStatus(instrument.getCompany().getVerificationStatus())
                         .build())
-                .details(InstrumentDetailDto.builder()
-                        .description(instrument.getDetails().getDescription())
-                        .termsAndConditionsUrl(instrument.getDetails().getTermsAndConditionsUrl())
-                        .regulatoryApprovalId(instrument.getDetails().getRegulatoryApprovalId())
-                        .riskDisclosure(instrument.getDetails().getRiskDisclosure())
-                        .prospectusUrl(instrument.getDetails().getProspectusUrl())
-                        .secured(instrument.getDetails().isSecured())
-                        .earlyWithdrawalPenalty(instrument.getDetails().getEarlyWithdrawalPenalty())
-                        .maturityPeriodDays(instrument.getDetails().getMaturityPeriodDays())
-                        .build())
                 .createdAt(instrument.getCreatedAt())
                 .updatedAt(instrument.getUpdatedAt())
                 .build();
 
+        if (instrument.getDetails() != null) {
+            response.setDetails(InstrumentDetailDto.builder()
+                    .description(instrument.getDetails().getDescription())
+                    .termsAndConditionsUrl(instrument.getDetails().getTermsAndConditionsUrl())
+                    .regulatoryApprovalId(instrument.getDetails().getRegulatoryApprovalId())
+                    .riskDisclosure(instrument.getDetails().getRiskDisclosure())
+                    .prospectusUrl(instrument.getDetails().getProspectusUrl())
+                    .secured(instrument.getDetails().isSecured())
+                    .earlyWithdrawalPenalty(instrument.getDetails().getEarlyWithdrawalPenalty())
+                    .maturityPeriodDays(instrument.getDetails().getMaturityPeriodDays())
+                    .build());
+        }
+
         if (instrument.getAppWebhookConfig() != null) {
             WebhookConfig webhookConfigDto = instrument.getAppWebhookConfig();
-            response.setWebhookConfig(WebhookConfigInfo.builder()
+            response.setAppWebhookConfig(WebhookConfigInfo.builder()
                     .id(instrument.getAppWebhookConfig().getId())
                     .appId(instrument.getAppWebhookConfig().getAppId())
                     .webhookUrl(instrument.getAppWebhookConfig().getUrl())
@@ -186,6 +190,7 @@ public class InstrumentResponse extends BaseResponse<InstrumentResponse> {
         InstrumentResponse response = InstrumentResponse.builder()
                 .id(instrument.getId())
                 .appName(instrument.getAppName())
+                .logoUrl(instrument.getLogoUrl())
                 .types(instrument.getTypes())
                 .riskLevel(instrument.getRiskLevel())
                 .riskCategory(instrument.getRiskCategory())
@@ -197,20 +202,22 @@ public class InstrumentResponse extends BaseResponse<InstrumentResponse> {
                         .legalName(company.getLegalName())
                         .verificationStatus(company.getVerificationStatus())
                         .build())
-                .details(InstrumentDetailDto.builder()
-                        .description(instrument.getDetails().getDescription())
-                        .termsAndConditionsUrl(instrument.getDetails().getTermsAndConditionsUrl())
-                        .regulatoryApprovalId(instrument.getDetails().getRegulatoryApprovalId())
-                        .riskDisclosure(instrument.getDetails().getRiskDisclosure())
-                        .prospectusUrl(instrument.getDetails().getProspectusUrl())
-                        .secured(instrument.getDetails().isSecured())
-                        .earlyWithdrawalPenalty(instrument.getDetails().getEarlyWithdrawalPenalty())
-                        .maturityPeriodDays(instrument.getDetails().getMaturityPeriodDays())
-                        .build())
-
                 .createdAt(instrument.getCreatedAt())
                 .updatedAt(instrument.getUpdatedAt())
                 .build();
+
+        if (instrument.getDetails() != null) {
+            response.setDetails(InstrumentDetailDto.builder()
+                    .description(instrument.getDetails().getDescription())
+                    .termsAndConditionsUrl(instrument.getDetails().getTermsAndConditionsUrl())
+                    .regulatoryApprovalId(instrument.getDetails().getRegulatoryApprovalId())
+                    .riskDisclosure(instrument.getDetails().getRiskDisclosure())
+                    .prospectusUrl(instrument.getDetails().getProspectusUrl())
+                    .secured(instrument.getDetails().isSecured())
+                    .earlyWithdrawalPenalty(instrument.getDetails().getEarlyWithdrawalPenalty())
+                    .maturityPeriodDays(instrument.getDetails().getMaturityPeriodDays())
+                    .build());
+        }
 
         if (appWebhookConfig != null) {
 //            response.setWebhookConfig(WebhookConfigInfo.builder()
@@ -220,7 +227,7 @@ public class InstrumentResponse extends BaseResponse<InstrumentResponse> {
 //                    .authType(appWebhookConfig.getAuthenticationType())
 //                    .build());
 
-            response.setWebhookConfig(WebhookConfigInfo.builder()
+            response.setAppWebhookConfig(WebhookConfigInfo.builder()
                     .id(instrument.getAppWebhookConfig().getId())
                     .appId(instrument.getAppWebhookConfig().getAppId())
                     .webhookUrl(instrument.getAppWebhookConfig().getUrl())

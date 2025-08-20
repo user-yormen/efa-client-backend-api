@@ -14,6 +14,7 @@ import com.api.efa.repository.common.BaseRepository;
 import com.api.efa.service.common.BaseService;
 import com.api.efa.util.VerificationStatus;
 import com.api.efa.util.WebhookEventType;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.Hibernate;
@@ -62,6 +63,9 @@ public class ApplicationInvestmentService extends BaseService<ApplicationInvestm
         // Create and save the new instrument
         ApplicationInvestment instrument = convertRequestToEntity(request);
         instrument.setCompany(company);
+        if (instrument.getAppWebhookConfig() != null) {
+            instrument.getAppWebhookConfig().setCompany(company);
+        }
 
         /*ApplicationInvestment instrument = new ApplicationInvestment();
         instrument.setAppName(request.getName());
@@ -101,13 +105,16 @@ public class ApplicationInvestmentService extends BaseService<ApplicationInvestm
     public ApplicationInvestment updateInstrument(UUID instrumentId, InstrumentRequest request) {
         ApplicationInvestment instrument = findById(instrumentId);
         
-        // Update basic instrument details
+        /*// Update basic instrument details
         instrument.setAppName(request.getAppName());
         instrument.setTypes(request.getTypes());
         instrument.setRiskLevel(request.getRiskLevel());
         instrument.setMinInvestmentAmount(request.getMinInvestmentAmount());
-        instrument.setExpectedReturnRate(request.getExpectedReturnRate());
+        instrument.setExpectedReturnRate(request.getExpectedReturnRate());*/
+
+        instrument = convertRequestToEntity(request);
         
+/*
         // Update or create instrument details
         if (instrument.getDetails() == null) {
             instrument.setDetails(new InstrumentDetail());
@@ -142,8 +149,10 @@ public class ApplicationInvestmentService extends BaseService<ApplicationInvestm
                 details.setMaturityPeriodDays(detailDto.getMaturityPeriodDays());
             }
         }
+*/
 
         return instrumentRepository.save(instrument);
+//        return instrument;
     }
 
     /**
@@ -156,6 +165,20 @@ public class ApplicationInvestmentService extends BaseService<ApplicationInvestm
     public ApplicationInvestment findById(UUID id) {
         return instrumentRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Investment instrument not found with ID: " + id));
+    }
+
+public ApplicationInvestment findByIdAndCompany(UUID id, @NotNull Company company) {
+        ApplicationInvestment instrument = instrumentRepository.findByIdAndCompany(id, company)
+                .orElseThrow(() -> new NotFoundException("Investment instrument not found with ID: " + id));
+        if (instrument.getCompany() == null) {
+            instrument.setCompany(company);
+        }
+        if (instrument.getAppWebhookConfig() != null && instrument.getAppWebhookConfig().getCompany() == null) {
+            instrument.setAppWebhookConfig(webhookConfigService.findByInstrumentId(instrument.getId()));
+        }
+//        if (instrument.getInvestmentRequests() != null) {
+//        }
+        return instrument;
     }
 
 
@@ -183,12 +206,14 @@ public class ApplicationInvestmentService extends BaseService<ApplicationInvestm
         return instrumentRepository.findAlByCompany(company, pageable).map( instrument -> {
 //            InstrumentResponse appresponse = new InstrumentResponse();
             instrument.setCompany(null);
-            WebhookConfig webhookConfig = webhookConfigService.getWebhookConfigByCompany(company);
+            instrument.setAppWebhookConfig(null);
+//            WebhookConfig webhookConfig = webhookConfigService.getWebhookConfigByCompany(company);
+            WebhookConfig webhookConfig = webhookConfigService.findByInstrumentId(instrument.getId());
 //            instrumentTypeRepository.findAllById(instrument.getId());
-//            if (webhookConfig != null) {
+            if (webhookConfig != null) {
                 instrument.setAppWebhookConfig(webhookConfig);
 //                appresponse = convertToDtoLazy(instrument, company, webhookConfig);
-//            }
+            }
             return convertToDtoLazy(instrument, company, webhookConfig);
         });
     }
@@ -315,6 +340,14 @@ public class ApplicationInvestmentService extends BaseService<ApplicationInvestm
     }
 
     public ApplicationInvestment convertRequestToEntity(InstrumentRequest dtoRequest) {
+        if (dtoRequest == null) {
+            return null;
+        }
+
+//        if (dtoRequest.getTypes() != null && dtoRequest.getId() != null) {
+//            dtoRequest.getTypes().removeIf(type -> !type.equals(dtoRequest.getId()));
+//        }
+
         ApplicationInvestment applicationInvestment = ApplicationInvestment.builder()
                 .appName(dtoRequest.getAppName())
                 .logoUrl(dtoRequest.getLogoUrl())
@@ -326,19 +359,33 @@ public class ApplicationInvestmentService extends BaseService<ApplicationInvestm
                 .minInvestmentAmount(dtoRequest.getMinInvestmentAmount())
                 .expectedReturnRate(dtoRequest.getExpectedReturnRate())
                 .active(dtoRequest.isActive())
-
-                .details(InstrumentDetail.builder()
-                        .description(dtoRequest.getDetails().getDescription())
-                        .termsAndConditionsUrl(dtoRequest.getDetails().getTermsAndConditionsUrl())
-                        .regulatoryApprovalId(dtoRequest.getDetails().getRegulatoryApprovalId())
-                        .riskDisclosure(dtoRequest.getDetails().getRiskDisclosure())
-                        .prospectusUrl(dtoRequest.getDetails().getProspectusUrl())
-                        .secured(dtoRequest.getDetails().getSecured())
-                        .earlyWithdrawalPenalty(dtoRequest.getDetails().getEarlyWithdrawalPenalty())
-                        .maturityPeriodDays(dtoRequest.getDetails().getMaturityPeriodDays())
-                        .build())
-
                 .build();
+
+//        applicationInvestment.setTypes(Collections.EMPTY_SET));
+//        applicationInvestment.setTypes(dtoRequest.getTypes()); // update types field here
+
+//        applicationInvestment.setTypes(dtoRequest.getTypes() != null ? dtoRequest.getTypes() : new HashSet<>());
+//                .addAll(types(dtoRequest.getTypes() != null ? dtoRequest.getTypes() : new HashSet<>())
+
+        if(dtoRequest.getId() != null) {
+            applicationInvestment.setId(dtoRequest.getId());
+        }
+
+        if (dtoRequest.getDetails() != null) {
+//            applicationInvestment.details(InstrumentDetail.builder()
+                    InstrumentDetail detail = InstrumentDetail.builder()
+                    .description(dtoRequest.getDetails().getDescription())
+                    .termsAndConditionsUrl(dtoRequest.getDetails().getTermsAndConditionsUrl())
+                    .regulatoryApprovalId(dtoRequest.getDetails().getRegulatoryApprovalId())
+                    .riskDisclosure(dtoRequest.getDetails().getRiskDisclosure())
+                    .prospectusUrl(dtoRequest.getDetails().getProspectusUrl())
+                    .secured(dtoRequest.getDetails().getSecured())
+                    .earlyWithdrawalPenalty(dtoRequest.getDetails().getEarlyWithdrawalPenalty())
+                    .maturityPeriodDays(dtoRequest.getDetails().getMaturityPeriodDays())
+                    .build();
+
+                    applicationInvestment.setDetails(detail);
+        }
 
         // Manually set the ID if needed
         WebhookConfig webhookConfig = null;
@@ -360,9 +407,11 @@ public class ApplicationInvestmentService extends BaseService<ApplicationInvestm
                     .events(events)
                     .active(dtoRequest.getWebhookConfig().isActive())
                     .build();
+            if (dtoRequest.getWebhookConfig().getAppId() != null) {
+                webhookConfig.setAppId(dtoRequest.getWebhookConfig().getAppId());
+            }
             applicationInvestment.setAppWebhookConfig(webhookConfig);
         }
-
         if(dtoRequest.getCompanyId() != null) {
             Company company = new Company();
             company.setId(dtoRequest.getCompanyId());
@@ -372,9 +421,15 @@ public class ApplicationInvestmentService extends BaseService<ApplicationInvestm
             }
         }
 
-        if(dtoRequest.getId() != null) {
-            applicationInvestment.setId(dtoRequest.getId());
-        }
+//        if(dtoRequest.getCompanyId() != null) {
+//            Company company = new Company();
+//            company.setId(dtoRequest.getCompanyId());
+//            applicationInvestment.setCompany(company);
+//            if (webhookConfig != null && applicationInvestment.getAppWebhookConfig() != null) {
+//                webhookConfig.setCompany(company);
+//            }
+//        }
+
         return applicationInvestment;
     }
 }

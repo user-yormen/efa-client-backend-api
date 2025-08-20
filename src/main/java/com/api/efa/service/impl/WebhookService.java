@@ -151,6 +151,10 @@ public class WebhookService {
         return webhookConfigRepository.findByCompany(company).orElse(null);
     }
 
+    public WebhookConfig findByInstrumentId(UUID applicationId) {
+        return webhookConfigRepository.findByApplicableInstrumentId(applicationId).orElse(null);
+    }
+
     /**
      * Trigger a webhook event asynchronously.
      *

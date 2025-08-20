@@ -30,19 +30,19 @@ public class WebhookConfig extends BaseEntity<UUID> {
 //    @GeneratedValue(strategy = GenerationType.UUID)
 //    private UUID id;
     
-    @Column(nullable = false)
+    @Column(nullable = true)
     private String url;
 
     @Column(nullable = false)
     private boolean isAuthenticationRequired;
     
-    @Column(name = "secret_key", nullable = false, length = 64)
+    @Column(name = "secret_key", nullable = true, length = 64)
     private String secretKey; // For HMAC signing
 
-    @Column(name = "app_id", nullable = false, length = 64)
+    @Column(name = "app_id", nullable = true, length = 64)
     private String appId; // For HMAC signing
 
-    @Column(name = "authentication_type", nullable = false)
+    @Column(name = "authentication_type", nullable = true)
     @Enumerated(EnumType.STRING)
     private AuthenticationType authenticationType; // For HMAC signing
 
@@ -50,7 +50,7 @@ public class WebhookConfig extends BaseEntity<UUID> {
     @Enumerated(EnumType.STRING)
     private RequestType requestType = RequestType.POST;
 
-    @Column(name = "description", nullable = false)
+    @Column(name = "description", nullable = true)
     private String description;
     
     @ElementCollection(fetch = FetchType.EAGER)
@@ -85,7 +85,7 @@ public class WebhookConfig extends BaseEntity<UUID> {
     @OneToOne
     @JoinColumn(name = "applicable_instruments_id")
     @JsonIgnore
-    private ApplicationInvestment applicableInstruments;
+    private ApplicationInvestment applicableInstrument;
     
     // Getters and Setters
 //    public UUID getId() {

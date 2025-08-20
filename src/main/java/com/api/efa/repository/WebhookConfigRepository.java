@@ -125,4 +125,7 @@ public interface WebhookConfigRepository extends BaseRepository<WebhookConfig, U
      * @return the count of active webhook configurations
      */
     long countByCompanyAndActive(Company company, boolean active);
+
+    Optional<WebhookConfig> findByApplicableInstrumentId(UUID instrumentId);
+
 }

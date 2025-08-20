@@ -4,14 +4,17 @@ import com.api.efa.domain.ApplicationInvestment;
 import com.api.efa.domain.Company;
 import com.api.efa.repository.common.BaseRepository;
 import com.api.efa.util.InstrumentType;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -98,4 +101,6 @@ public interface ApplicationInvestmentRepository extends BaseRepository<Applicat
      * @return the count of active instruments
      */
     long countByCompanyAndActive(Company company, boolean active);
+
+    Optional<ApplicationInvestment> findByIdAndCompany(UUID id, @NotNull Company company);
 }

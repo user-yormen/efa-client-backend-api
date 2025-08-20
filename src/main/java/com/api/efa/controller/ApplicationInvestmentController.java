@@ -2,6 +2,7 @@ package com.api.efa.controller;
 
 import com.api.efa.domain.ApplicationInvestment;
 import com.api.efa.domain.Company;
+import com.api.efa.domain.CompanyUser;
 import com.api.efa.dto.BaseResponse;
 import com.api.efa.dto.instrument.InstrumentRequest;
 import com.api.efa.dto.instrument.InstrumentResponse;
@@ -11,6 +12,7 @@ import com.api.efa.mapper.CompanyMapper;
 import com.api.efa.service.common.BaseService;
 import com.api.efa.service.impl.ApplicationInvestmentService;
 import com.api.efa.service.impl.CompanyService;
+import com.api.efa.service.impl.CompanyUserService;
 import com.api.efa.service.impl.UserService;
 import com.api.efa.util.Industry;
 import com.api.efa.util.VerificationStatus;
@@ -57,6 +59,7 @@ public class ApplicationInvestmentController extends BaseController<ApplicationI
     private final ApplicationInvestmentService applicationInvestmentService;
     private final UserService userService;
     private final CompanyService companyService;
+    private final CompanyUserService companyUserService;
 //    private final CompanyMapper companyMapper;
 
     @Override
@@ -68,6 +71,7 @@ public class ApplicationInvestmentController extends BaseController<ApplicationI
     @GetMapping("/all")
 //    public ResponseEntity<BaseResponse<Page<ApplicationInvestment>>> allApplications(Pageable pageable) {
     public ResponseEntity<Page<InstrumentResponse>> allApplications(String search, Pageable pageable) {
+        log.debug("REST request to get all applications");
         Page<InstrumentResponse> applications = applicationInvestmentService.searchForApplications(search, pageable);
 //        return success("Applications retrieved successfully", applications);
         return ResponseEntity.ok(applications);
@@ -182,8 +186,9 @@ public class ApplicationInvestmentController extends BaseController<ApplicationI
             @Parameter(description = "ID of the application to retrieve", required = true)
             @PathVariable UUID id) {
         log.info("Fetching application with ID: {}", id);
-        
-        ApplicationInvestment application = applicationInvestmentService.findById(id);
+        Company company = companyService.findCompanyByLoginUser();
+
+        ApplicationInvestment application = applicationInvestmentService.findByIdAndCompany(id, company);
         if (application == null) {
             throw new NotFoundException("application not found with ID: " + id);
         }
@@ -230,10 +235,9 @@ public class ApplicationInvestmentController extends BaseController<ApplicationI
         )
     })
     @PutMapping(
-        value = "updateCompany/{id}",
+        value = "updateApplication/{id}",
         consumes = MediaType.APPLICATION_JSON_VALUE
     )
-    @PreAuthorize("hasRole('ADMIN') or @securityService.isCompanyAdmin(#id)")
     public ResponseEntity<BaseResponse<InstrumentResponse>> updateApplication(
             @Parameter(description = "ID of the application to update", required = true)
             @PathVariable UUID id,
@@ -241,6 +245,7 @@ public class ApplicationInvestmentController extends BaseController<ApplicationI
             @Valid @RequestBody InstrumentRequest request) {
         log.info("Updating application with ID: {}", id);
         ApplicationInvestment application = applicationInvestmentService.updateInstrument(id, request);
+
         return success("application updated successfully", InstrumentResponse.fromEntity(application));
     }
 

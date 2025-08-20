@@ -44,7 +44,7 @@ public class ApplicationInvestment extends BaseEntity<UUID> {
     @ElementCollection(fetch = FetchType.EAGER)
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-//    @Builder.Default
+    @Builder.Default
     private Set<InstrumentType> types = new HashSet<>();
     /**
      * The risk level of the instrument, from 1 (lowest) to 5 (highest).
